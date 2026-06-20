@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
 
     // Send notification email to contractor
     await resend.emails.send({
-      from: "ProposalDraft <onboarding@resend.dev>",
+      from: "ProposalDraft <hello@proposaldraft.pro>",
       replyTo: "proposaldraftowner@gmail.com",
       to: contractorEmail,
       subject: `✓ ${data.client_name} accepted your proposal`,
