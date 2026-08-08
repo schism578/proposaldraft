@@ -1,6 +1,6 @@
 // app/proposal/[id]/page.tsx
 
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import ClientProposalView from "./ClientProposalView";
 import { notFound } from "next/navigation";
 
@@ -11,7 +11,7 @@ export default async function ProposalPage({
 }) {
   const { id } = await params;
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseAdmin
     .from("proposals")
     .select("*")
     .eq("id", id)

@@ -1,7 +1,7 @@
 // app/api/accept-proposal/route.ts
 
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
     const { id, contractorEmail } = await req.json();
 
     // Update proposal status in Supabase
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from("proposals")
       .update({
         status: "accepted",

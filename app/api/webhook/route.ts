@@ -2,7 +2,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { sendWelcomeEmail } from "@/lib/emails";
 
 export async function POST(req: NextRequest) {
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
           session.subscription
         );
 
-        await supabase.from("customers").upsert({
+        await supabaseAdmin.from("customers").upsert({
           email: session.customer_email.toLowerCase(), // normalize here
           stripe_customer_id: session.customer,
           stripe_subscription_id: session.subscription,
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
       }
 
       case "customer.subscription.updated": {
-        await supabase
+        await supabaseAdmin
           .from("customers")
           .update({ subscription_status: session.status })
           .eq("stripe_subscription_id", session.id);
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       }
 
       case "customer.subscription.deleted": {
-        await supabase
+        await supabaseAdmin
           .from("customers")
           .update({ subscription_status: "canceled" })
           .eq("stripe_subscription_id", session.id);
