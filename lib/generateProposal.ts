@@ -59,8 +59,7 @@ Return ONLY a JSON object with this exact shape:
     { "description": "string", "quantity": number, "unitPrice": number, "lineTotal": number }
   ],
   "total": number,
-  "paymentTerms": "string",
-  "validUntil": "string — date ${validDays} days from today in Month DD, YYYY format"
+  "paymentTerms": "string"
 }
 `;
 
@@ -75,5 +74,15 @@ Return ONLY a JSON object with this exact shape:
 
   const raw = response.choices[0].message.content ?? "";
   const clean = raw.replace(/```json|```/g, "").trim();
-  return JSON.parse(clean);
+  const parsed = JSON.parse(clean);
+
+  const validUntilDate = new Date();
+  validUntilDate.setDate(validUntilDate.getDate() + validDays);
+  const validUntil = validUntilDate.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  return { ...parsed, validUntil };
 }

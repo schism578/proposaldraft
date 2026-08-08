@@ -74,6 +74,8 @@ export default function ProposalPreview({
       });
 
       const data = await res.json();
+      if (!res.ok || !data.id) throw new Error(data.error || "Failed to save proposal.");
+
       const link = `${window.location.origin}/proposal/${data.id}`;
       setProposalLink(link);
     } catch (err) {
