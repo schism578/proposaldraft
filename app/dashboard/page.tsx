@@ -15,6 +15,13 @@ export default function Dashboard() {
 
   return (
     <main className="min-h-screen bg-gray-50 py-12">
+      <div className="max-w-3xl mx-auto px-4 flex justify-end mb-2">
+        <form action="/api/auth/logout" method="POST">
+          <button type="submit" className="text-xs text-gray-400 hover:text-gray-600">
+            Log out
+          </button>
+        </form>
+      </div>
       {!proposal ? (
         <ProposalForm onProposalGenerated={handleProposalGenerated} />
       ) : (

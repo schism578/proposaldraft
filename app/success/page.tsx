@@ -12,14 +12,14 @@ export default function SuccessPage() {
             You're all set!
           </h1>
           <p className="text-gray-500 text-sm leading-relaxed mb-8">
-            Your 14-day free trial has started. Start generating professional
-            proposals and win more jobs.
+            Your 14-day free trial has started. Log in with the email you
+            subscribed with to start generating professional proposals.
           </p>
           <Link
-            href="/dashboard"
+            href="/login"
             className="block w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition-colors"
           >
-            Start Creating Proposals →
+            Log In →
           </Link>
         </div>
       </div>
