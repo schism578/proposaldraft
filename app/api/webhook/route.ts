@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
           session.subscription
         );
 
-        await supabaseAdmin.from("customers").upsert({
+        const { error: upsertError } = await supabaseAdmin.from("customers").upsert({
           email: session.customer_email.toLowerCase(), // normalize here
           stripe_customer_id: session.customer,
           stripe_subscription_id: session.subscription,
@@ -42,6 +42,8 @@ export async function POST(req: NextRequest) {
           ).toISOString(),
         }, { onConflict: "email" });
 
+        if (upsertError) throw upsertError;
+
         console.log("✓ Customer saved, sending welcome email to:", session.customer_email);
         const email = session.customer_email.toLowerCase();
           await sendWelcomeEmail(email);
@@ -50,18 +52,20 @@ export async function POST(req: NextRequest) {
       }
 
       case "customer.subscription.updated": {
-        await supabaseAdmin
+        const { error } = await supabaseAdmin
           .from("customers")
           .update({ subscription_status: session.status })
           .eq("stripe_subscription_id", session.id);
+        if (error) throw error;
         break;
       }
 
       case "customer.subscription.deleted": {
-        await supabaseAdmin
+        const { error } = await supabaseAdmin
           .from("customers")
           .update({ subscription_status: "canceled" })
           .eq("stripe_subscription_id", session.id);
+        if (error) throw error;
         break;
       }
     }
