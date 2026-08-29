@@ -6,7 +6,7 @@ import { signToken } from "@/lib/session";
 import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const ACTIVE_STATUSES = ["active", "trialing"];
+const ACTIVE_STATUSES = ["active", "trialing", "lifetime"];
 
 export async function POST(req: NextRequest) {
   try {

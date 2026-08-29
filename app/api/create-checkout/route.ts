@@ -20,9 +20,9 @@ export async function POST(req: NextRequest) {
       .eq("email", email)
       .single();
 
-    if (existing?.subscription_status === "active") {
+    if (existing?.subscription_status === "active" || existing?.subscription_status === "lifetime") {
       return NextResponse.json(
-        { error: "This email already has an active subscription." },
+        { error: "This email already has access to ProposalDraft." },
         { status: 400 }
       );
     }
