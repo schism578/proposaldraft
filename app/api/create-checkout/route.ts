@@ -13,14 +13,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const normalizedEmail = String(email).toLowerCase().trim();
+
     // Check if customer already exists
     const { data: existing } = await supabaseAdmin
       .from("customers")
       .select("*")
-      .eq("email", email)
+      .eq("email", normalizedEmail)
       .single();
 
-    if (existing?.subscription_status === "active" || existing?.subscription_status === "lifetime") {
+    if (
+      existing?.subscription_status === "active" ||
+      existing?.subscription_status === "trialing" ||
+      existing?.subscription_status === "lifetime"
+    ) {
       return NextResponse.json(
         { error: "This email already has access to ProposalDraft." },
         { status: 400 }
@@ -31,7 +37,8 @@ export async function POST(req: NextRequest) {
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       payment_method_types: ["card"],
-      customer_email: email,
+      payment_method_collection: "if_required",
+      customer_email: normalizedEmail,
       line_items: [
         {
           price: process.env.STRIPE_PRICE_ID!,

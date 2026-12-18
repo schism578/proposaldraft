@@ -13,6 +13,9 @@ export default function LandingPage() {
           <Link href="/pricing" className="text-sm text-gray-500 hover:text-gray-800">
             Pricing
           </Link>
+          <Link href="/login" className="text-sm text-gray-500 hover:text-gray-800">
+            Log In
+          </Link>
           <Link
             href="/pricing"
             className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
