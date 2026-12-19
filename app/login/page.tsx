@@ -8,18 +8,27 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError(null);
     try {
-      await fetch("/api/auth/request-login", {
+      const res = await fetch("/api/auth/request-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-    } finally {
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Something went wrong. Please try again.");
+      }
       setSent(true);
+    } catch (err) {
+      console.error("Login link request failed:", err);
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
       setLoading(false);
     }
   };
@@ -49,6 +58,9 @@ export default function LoginPage() {
                 placeholder="you@example.com"
                 className="border border-gray-300 rounded-lg px-4 py-3 text-sm"
               />
+              {error && (
+                <p className="text-red-600 text-sm">{error}</p>
+              )}
               <button
                 type="submit"
                 disabled={loading}

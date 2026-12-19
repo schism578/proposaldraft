@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
       const token = await signToken({ email: normalizedEmail, purpose: "magic-login" }, "15m");
       const link = `${req.nextUrl.origin}/api/auth/verify?token=${token}`;
 
-      await resend.emails.send({
+      const { error: sendError } = await resend.emails.send({
         from: "ProposalDraft <owner@proposaldraft.pro>",
         to: normalizedEmail,
         subject: "Your ProposalDraft login link",
@@ -41,6 +41,14 @@ export async function POST(req: NextRequest) {
           </div>
         `,
       });
+
+      if (sendError) {
+        console.error("Login email failed to send:", sendError);
+        return NextResponse.json(
+          { error: "Failed to send login link. Please try again." },
+          { status: 500 }
+        );
+      }
     }
 
     // Always return the same response whether or not the email matched an

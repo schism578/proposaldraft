@@ -5,7 +5,7 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 // ─── Email 1: Welcome (sent immediately on signup) ───────────────────────────
 
 export async function sendWelcomeEmail(to: string, name?: string) {
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: "ProposalDraft <owner@proposaldraft.pro>",
     replyTo: "proposaldraftowner@gmail.com",
     to,
@@ -64,12 +64,17 @@ export async function sendWelcomeEmail(to: string, name?: string) {
       </div>
     `,
   });
+
+  if (error) {
+    console.error("Welcome email failed to send:", error);
+    throw new Error(`Welcome email failed to send: ${error.message}`);
+  }
 }
 
 // ─── Email 2: Day 3 Tips (schedule this for 3 days after signup) ─────────────
 
 export async function sendDayThreeEmail(to: string) {
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: "ProposalDraft <owner@proposaldraft.pro>",
     replyTo: "proposaldraftowner@gmail.com",
     to,
@@ -120,12 +125,17 @@ export async function sendDayThreeEmail(to: string) {
       </div>
     `,
   });
+
+  if (error) {
+    console.error("Day-3 email failed to send:", error);
+    throw new Error(`Day-3 email failed to send: ${error.message}`);
+  }
 }
 
 // ─── Email 3: Day 12 Trial Ending (schedule this for 12 days after signup) ───
 
 export async function sendTrialEndingEmail(to: string) {
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: "ProposalDraft <owner@proposaldraft.pro>",
     replyTo: "proposaldraftowner@gmail.com",
     to,
@@ -182,4 +192,9 @@ export async function sendTrialEndingEmail(to: string) {
       </div>
     `,
   });
+
+  if (error) {
+    console.error("Trial-ending email failed to send:", error);
+    throw new Error(`Trial-ending email failed to send: ${error.message}`);
+  }
 }
