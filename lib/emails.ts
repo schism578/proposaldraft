@@ -202,3 +202,52 @@ export async function sendTrialEndingEmail(to: string, addCardUrl: string | null
     throw new Error(`Trial-ending email failed to send: ${error.message}`);
   }
 }
+
+// ─── Email 4: Account Lapsed (sent when a past_due/unpaid/canceled customer requests a login link) ───
+
+export async function sendAccountLapsedEmail(to: string, portalUrl: string) {
+  const { error } = await resend.emails.send({
+    from: "ProposalDraft <owner@proposaldraft.pro>",
+    replyTo: "proposaldraftowner@gmail.com",
+    to,
+    subject: "Add a payment method to keep using ProposalDraft",
+    html: `
+      <div style="font-family: sans-serif; max-width: 520px; margin: 0 auto; padding: 32px 24px; color: #1f2937;">
+
+        <h1 style="font-size: 20px; font-weight: bold; margin-bottom: 8px;">
+          Your ProposalDraft access has lapsed
+        </h1>
+
+        <p style="font-size: 15px; line-height: 1.7; margin-bottom: 16px;">
+          We couldn't bill your account, so access to ProposalDraft is on hold.
+          Add a payment method and you'll be right back where you left off —
+          no need to start over.
+        </p>
+
+        <div style="text-align: center; margin: 28px 0;">
+          <a href="${portalUrl}"
+            style="background: #2563eb; color: #ffffff; font-weight: bold; font-size: 15px; padding: 14px 32px; border-radius: 10px; text-decoration: none; display: inline-block;">
+            Add a Payment Method →
+          </a>
+        </div>
+
+        <p style="font-size: 13px; color: #6b7280; text-align: center;">
+          Once a payment method is added, your account reactivates automatically —
+          no need to log in separately.
+        </p>
+
+        <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+          <p style="font-size: 12px; color: #9ca3af; margin: 0;">
+            ProposalDraft · You're receiving this because you requested a login link.
+          </p>
+        </div>
+
+      </div>
+    `,
+  });
+
+  if (error) {
+    console.error("Account-lapsed email failed to send:", error);
+    throw new Error(`Account-lapsed email failed to send: ${error.message}`);
+  }
+}

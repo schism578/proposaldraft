@@ -3,12 +3,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { verifySession } from "@/lib/session";
+import { getCustomer, isActiveStatus } from "@/lib/subscription";
 
 export async function POST(req: NextRequest) {
   try {
     const session = await verifySession();
     if (!session) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+    }
+
+    const customer = await getCustomer(session.email);
+    if (!isActiveStatus(customer?.subscription_status)) {
+      return NextResponse.json(
+        { error: "Your subscription needs attention. Please add a payment method to continue." },
+        { status: 402 }
+      );
     }
 
     const body = await req.json();

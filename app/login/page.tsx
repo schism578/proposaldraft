@@ -40,7 +40,7 @@ export default function LoginPage() {
           <>
             <h1 className="text-xl font-bold text-gray-900 mb-3">Check your email</h1>
             <p className="text-gray-500 text-sm leading-relaxed">
-              If {email} has an active ProposalDraft subscription, we've sent a login link to it. The link expires in 15 minutes.
+              If {email} has a ProposalDraft account, we've sent you an email with next steps.
             </p>
           </>
         ) : (

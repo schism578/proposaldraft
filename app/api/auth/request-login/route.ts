@@ -3,10 +3,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { signToken } from "@/lib/session";
+import { stripe } from "@/lib/stripe";
+import { sendAccountLapsedEmail } from "@/lib/emails";
+import { isActiveStatus, isLapsedStatus } from "@/lib/subscription";
 import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const ACTIVE_STATUSES = ["active", "trialing", "lifetime"];
 
 export async function POST(req: NextRequest) {
   try {
@@ -19,11 +21,11 @@ export async function POST(req: NextRequest) {
 
     const { data: customer } = await supabaseAdmin
       .from("customers")
-      .select("subscription_status")
+      .select("subscription_status, stripe_customer_id")
       .eq("email", normalizedEmail)
       .single();
 
-    if (customer && ACTIVE_STATUSES.includes(customer.subscription_status)) {
+    if (customer && isActiveStatus(customer.subscription_status)) {
       const token = await signToken({ email: normalizedEmail, purpose: "magic-login" }, "15m");
       const link = `${req.nextUrl.origin}/api/auth/verify?token=${token}`;
 
@@ -49,10 +51,25 @@ export async function POST(req: NextRequest) {
           { status: 500 }
         );
       }
+    } else if (customer && isLapsedStatus(customer.subscription_status) && customer.stripe_customer_id) {
+      try {
+        const portalSession = await stripe.billingPortal.sessions.create({
+          customer: customer.stripe_customer_id,
+          return_url: `${req.nextUrl.origin}/login`,
+        });
+        await sendAccountLapsedEmail(normalizedEmail, portalSession.url);
+      } catch (err) {
+        console.error("Account-lapsed recovery email failed:", err);
+        return NextResponse.json(
+          { error: "Failed to send login link. Please try again." },
+          { status: 500 }
+        );
+      }
     }
 
-    // Always return the same response whether or not the email matched an
-    // active subscription, so this endpoint can't be used to enumerate customers.
+    // Always return the same response regardless of whether the email matched
+    // an account at all, and regardless of which branch above fired, so this
+    // endpoint can't be used to enumerate customers or their billing status.
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error("Request login error:", error);
