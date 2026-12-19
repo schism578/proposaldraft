@@ -134,7 +134,7 @@ export async function sendDayThreeEmail(to: string) {
 
 // ─── Email 3: Day 12 Trial Ending (schedule this for 12 days after signup) ───
 
-export async function sendTrialEndingEmail(to: string) {
+export async function sendTrialEndingEmail(to: string, addCardUrl: string | null) {
   const { error } = await resend.emails.send({
     from: "ProposalDraft <owner@proposaldraft.pro>",
     replyTo: "proposaldraftowner@gmail.com",
@@ -155,8 +155,9 @@ export async function sendTrialEndingEmail(to: string) {
         </p>
 
         <p style="font-size: 15px; line-height: 1.7; margin-bottom: 24px;">
-          To keep generating proposals after your trial ends, continue with
-          ProposalDraft Pro for just <strong>$39/month</strong>.
+          To keep generating proposals after your trial ends, add a payment method
+          now so you're continued on ProposalDraft Pro for just <strong>$39/month</strong>
+          without any interruption.
         </p>
 
         <div style="background: #f9fafb; border-radius: 10px; padding: 20px; margin-bottom: 24px;">
@@ -171,16 +172,19 @@ export async function sendTrialEndingEmail(to: string) {
           `).join("")}
         </div>
 
+        ${addCardUrl ? `
         <div style="text-align: center; margin-bottom: 20px;">
-          <a href="${process.env.NEXT_PUBLIC_APP_URL}/pricing"
+          <a href="${addCardUrl}"
             style="background: #2563eb; color: #ffffff; font-weight: bold; font-size: 15px; padding: 14px 32px; border-radius: 10px; text-decoration: none; display: inline-block;">
-            Continue with Pro — $39/mo →
+            Add a Payment Method →
           </a>
         </div>
+        ` : ""}
 
         <p style="font-size: 13px; color: #6b7280; text-align: center;">
-          No action needed if you already have a card on file — you'll be
-          automatically continued at $39/month.
+          Already have a card on file? No action needed — you'll be automatically
+          continued at $39/month. If you don't add a payment method, your account
+          will simply pause when the trial ends — no surprise charges.
         </p>
 
         <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
